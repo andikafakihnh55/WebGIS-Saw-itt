@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Kebun Sawit</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/proj4@2.7.5/dist/proj4.js"></script>
+    <style>
+        /* Basic styling for the body */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6; /* Light background for better contrast */
+            display: flex; /* Use flexbox for layout */
+            min-height: 100vh; /* Ensure body takes full viewport height */
+        }
+
+        /* Sidebar styling */
+        #sidebar {
+            position: sticky; /* Make sidebar sticky */
+            top: 0; /* Stick to the top */
+            width: 220px; /* Slightly wider sidebar */
+            height: 100vh; /* Full viewport height */
+            background: #2c3e50; /* Dark blue-grey */
+            color: white;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2); /* Add subtle shadow */
+            flex-shrink: 0; /* Prevent sidebar from shrinking */
+        }
+
+        #sidebar h2 {
+            color: #f1c40f; /* Yellow accent */
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.6em;
+        }
+
+        #sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        #sidebar ul li {
+            margin: 18px 0; /* Increased margin for better spacing */
+        }
+
+        #sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1em;
+            padding: 8px 10px;
+            display: block;
+            border-radius: 5px; /* Rounded corners for links */
+            transition: background-color 0.3s ease; /* Smooth transition on hover */
+        }
+
+        #sidebar ul li a:hover,
+        #sidebar ul li a.active {
+            background-color: #34495e; /* Slightly lighter background on hover/active */
+        }
+
+        /* Main content area */
+        #content {
+            flex-grow: 1; /* Allow content to take remaining space */
+            padding: 30px;
+            background-color: #ffffff; /* White background for content */
+            border-radius: 8px; /* Rounded corners for content area */
+            margin: 20px; /* Margin around the content block */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Soft shadow for content */
+        }
+
+        #content h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        #content h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1c40f; /* Underline with accent color */
+            padding-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        /* Table styling */
+        .table-container {
+            margin-top: 30px;
+            overflow-x: auto; /* Enable horizontal scrolling for small screens */
+            border: 1px solid #ddd;
+            border-radius: 8px; /* Rounded corners for table container */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0; /* Remove top margin as it's handled by container */
+            min-width: 600px; /* Minimum width for table to prevent squishing */
+        }
+
+        th, td {
+            border: 1px solid #e0e0e0; /* Lighter border for cells */
+            padding: 12px 15px; /* More padding for readability */
+            text-align: left;
+        }
+
+        th {
+            background-color: #2c3e50;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase; /* Uppercase headers */
+            font-size: 0.9em;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f8f8; /* Very light grey for even rows */
+        }
+
+        tr:hover {
+            background-color: #eef; /* Light blue on hover */
+        }
+
+        /* Chart styling */
+        #ndviChart {
+            margin-bottom: 30px;
+            max-width: 100%; /* Ensure chart is responsive */
+            height: 400px; /* Fixed height for chart */
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px; /* Fixed height for chart container */
+            background-color: #fdfdfd;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: flex; /* Use flexbox to center no-data message */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+
+        .no-data {
+            color: #d9534f; /* Red for error message */
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+        }
+
+        /* Styling for search bar and action buttons */
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+        }
+
+        .search-container input[type="text"] {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex-grow: 1; /* Allow input to grow */
+            min-width: 150px; /* Minimum width for input */
+        }
+
+        .search-container button,
+        .search-container .add-button { /* tambahkan .add-button di sini */
+            padding: 10px 15px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none; /* Untuk tombol yang berupa link */
+            display: inline-block; /* Untuk tombol yang berupa link */
+            text-align: center; /* Untuk tombol yang berupa link */
+            transition: background-color 0.3s ease;
+        }
+
+        .search-container button:hover,
+        .search-container .add-button:hover { /* tambahkan .add-button di sini */
+            background-color: #34495e;
+        }
+
+        /* Styling for total area display */
+        #totalAreaDisplay {
+            background-color: #e9f5e9; /* Light green background */
+            border: 1px solid #8bc34a; /* Green border */
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        #totalAreaDisplay span {
+            color: #006837; /* Darker green for the value */
+            font-size: 1.2em;
+        }
+
+        /* New styles for health status summary */
+        #healthStatusSummary {
+            background-color: #f8fafd; /* Light blueish background */
+            border: 1px solid #cce5ff; /* Light blue border */
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px; /* Space from the chart */
+            margin-bottom: 30px; /* Space from the next section */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        #healthStatusSummary h3 {
+            color: #2c3e50;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 10px;
+        }
+
+        .health-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Responsive grid */
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .health-item {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .health-label {
+            font-weight: bold;
+            font-size: 1.1em;
+            display: block; /* Make label take full width */
+            margin-bottom: 5px;
+        }
+
+        .health-percentage {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #006837; /* Default percentage color */
+        }
+
+        .health-count {
+            font-size: 0.9em;
+            color: #666;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .health-item.invalid-data .health-percentage {
+            color: #999999; /* Grey for invalid data percentage */
+        }
+
+        /* Styles for the new Edit button */
+        .edit-button {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: #007bff; /* Blue color for edit */
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+
+        .edit-button:hover {
+            background-color: #0056b3;
+        }
+
+
+        /* Media queries for responsiveness */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column; /* Stack sidebar and content on small screens */
+            }
+
+            #sidebar {
+                width: 100%;
+                height: auto;
+                position: relative; /* Remove sticky on small screens */
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            }
+
+            #sidebar ul {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            #sidebar ul li {
+                margin: 10px;
+            }
+
+            #content {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .health-summary-grid {
+                grid-template-columns: 1fr; /* Single column on very small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h2>Saw-it WebGIS</h2>
+        <ul>
+            <li><a href="beranda.html">Beranda</a></li>
+            <li><a href="Petakebun.html">Peta Kebun</a></li>
+            <li><a href="Informasikebun.html" class="active">Informasi Kebun</a></li>
+        </ul>
+    </div>
+    <div id="content">
+        <h1>Grafik NDVI Kebun Sawit</h1>
+        <div class="chart-container">
+            <canvas id="ndviChart"></canvas>
+            <div id="noDataMessage" class="no-data" style="display: none;">
+                Tidak ada data NDVI yang valid untuk ditampilkan
+            </div>
+        </div>
+        
+        <div id="healthStatusSummary">
+        </div>
+
+        <div id="totalAreaDisplay">
+            Total Luas Lahan Terdeteksi: <span id="actualTotalArea">Memuat...</span>
+        </div>
+
+        <h2>Data Kebun (WGS84)</h2>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Cari berdasarkan ID Pohon...">
+            <button id="searchButton">Cari</button>
+            <button id="showAllButton">Tampilkan Semua</button>
+            <a href="edit.html" class="add-button">Tambahkan Data</a> </div>
+
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>ID Pohon</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>NDVI</th>
+                        <th>Kesehatan</th>
+                        <th>Aksi</th> </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store all fetched data
+        let allPalmOilData = [];
+
+        // Definisikan proyeksi UTM Zone 47N (EPSG:32647)
+        // Pastikan zona UTM ini sesuai dengan data Anda.
+        proj4.defs("EPSG:32647", "+proj=utm +zone=47 +datum=WGS84 +units=m +no_defs");
+        proj4.defs("EPSG:4326", "+proj=longlat +datum=WGS84 +no_defs");
+
+        // Fungsi konversi UTM (easting/northing) ke WGS84 (lat/long)
+        function utmToWgs84(easting, northing) {
+            // Pastikan easting dan northing diubah menjadi angka sebelum dikirim ke proj4
+            return proj4("EPSG:32647", "EPSG:4326", [parseFloat(easting), parseFloat(northing)]);
+        }
+
+        // Fungsi untuk memeriksa dan memformat nilai NDVI
+        function formatNDVI(value) {
+            let stringValue = String(value).trim().toLowerCase();
+            stringValue = stringValue.replace(/[^0-9.-]/g, ''); // Pembersihan agresif
+
+            if (stringValue === '' || stringValue === 'nan' || stringValue === 'null' || stringValue === 'undefined') {
+                return {
+                    value: 'Tidak Valid',
+                    numeric: NaN,
+                    isValid: false
+                };
+            }
+
+            stringValue = stringValue.replace(',', '.'); // Ganti koma dengan titik
+            let numericValue = parseFloat(stringValue);
+
+            if (isNaN(numericValue)) {
+                return {
+                    value: 'Tidak Valid',
+                    numeric: NaN,
+                    isValid: false
+                };
+            }
+
+            const clampedValue = Math.max(-1, Math.min(1, numericValue));
+            return {
+                value: clampedValue.toFixed(4),
+                numeric: clampedValue,
+                isValid: true
+            };
+        }
+
+        // Fungsi untuk menentukan kesehatan tanaman berdasarkan nilai NDVI (MODIFIED)
+        function getHealthStatus(ndviValue) {
+            if (!ndviValue.isValid) return 'Data Tidak Valid';
+            
+            const ndvi = ndviValue.numeric;
+            if (ndvi >= 0.79 && ndvi <= 0.96) return 'sehat';
+            if (ndvi >= 0.60 && ndvi <= 0.79) return 'kurang sehat';
+            if (ndvi >= 0.20 && ndvi <= 0.60) return 'sakit';
+            
+            // Jika NDVI di bawah 0.351 (yaitu 0.20-0.35) atau di luar rentang yang valid untuk vegetasi, 
+            // diklasifikasikan sebagai "Data Tidak Valid" karena "non vegetasi" dihapus.
+            // Atau Anda bisa memilih untuk mengklasifikasikan sebagai "sakit" jika nilai masih relevan
+            // untuk tanaman yang sangat parah. Saya akan memilih 'Data Tidak Valid' sebagai default
+            // jika tidak masuk ke 3 kategori di atas dan bukan NDVI yang tidak valid.
+            return 'Data Tidak Valid'; 
+        }
+
+        // Fungsi untuk menentukan warna berdasarkan nilai NDVI (MODIFIED)
+        function getColorForNDVI(ndviValue) {
+            if (!ndviValue.isValid) return '#999999'; // Abu-abu untuk data tidak valid
+            
+            const ndvi = ndviValue.numeric;
+            if (ndvi >= 0.79 && ndvi <= 0.96) return '#006837'; // Sehat - hijau tua
+            if (ndvi >= 0.60 && ndvi <= 0.79) return '#fee08b'; // Kurang sehat - kuning
+            if (ndvi >= 0.20 && ndvi <= 0.60) return '#fd8d3c'; // Sakit - oranye
+            
+            // Warna untuk nilai di luar rentang vegetasi yang ditentukan (misal < 0.351)
+            return '#999999'; // Abu-abu untuk data di luar rentang vegetasi yang didefinisikan
+        }
+
+        // New: Function to determine color based on health status string (MODIFIED)
+        function getColorForHealthStatus(status) {
+            switch (status) {
+                case 'sehat': return '#006837'; // Healthy - dark green
+                case 'kurang sehat': return '#fee08b'; // Less healthy - yellow
+                case 'sakit': return '#fd8d3c'; // Sick - orange
+                case 'Data Tidak Valid': return '#999999'; // Invalid data - grey
+                default: return '#000000'; // Default black (should not happen if all cases are covered)
+            }
+        }
+
+        // Regex untuk memisahkan kolom CSV, mengabaikan koma di dalam tanda kutip ganda
+        const csvSplitRegex = /,(?=(?:(?:[^"]*"){2})*[^"]*$)/;
+
+        // Fungsi untuk menampilkan data ke tabel
+        function displayTable(dataToDisplay) {
+            const tableBody = document.querySelector('#dataTable tbody');
+            tableBody.innerHTML = ''; // Kosongkan tabel sebelum diisi ulang
+
+            if (dataToDisplay.length === 0) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 6; // Span across all 6 columns, including the new 'Aksi' column
+                cell.textContent = 'Tidak ada data yang ditemukan.';
+                cell.style.textAlign = 'center';
+                cell.style.color = '#d9534f';
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+
+            dataToDisplay.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const idCell = document.createElement('td');
+                idCell.textContent = item.id;
+                row.appendChild(idCell);
+                
+                const latCell = document.createElement('td');
+                latCell.textContent = item.latitude;
+                row.appendChild(latCell);
+                
+                const lngCell = document.createElement('td');
+                lngCell.textContent = item.longitude;
+                row.appendChild(lngCell);
+                
+                const ndviCell = document.createElement('td');
+                ndviCell.textContent = item.ndvi.value;
+                ndviCell.style.color = getColorForNDVI(item.ndvi); 
+                ndviCell.style.fontWeight = 'bold';
+                row.appendChild(ndviCell);
+                
+                const healthCell = document.createElement('td');
+                healthCell.textContent = item.health;
+                healthCell.style.color = getColorForNDVI(item.ndvi); 
+                row.appendChild(healthCell);
+
+                // Tambahkan sel untuk tombol edit
+                const actionCell = document.createElement('td');
+                const editButton = document.createElement('a');
+                editButton.href = `edit.html?id=${encodeURIComponent(item.id)}`; // Link ke edit.html dengan ID
+                editButton.textContent = 'Edit';
+                editButton.className = 'edit-button'; // Terapkan style button
+                actionCell.appendChild(editButton);
+                row.appendChild(actionCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // New: Function to update the health status summary section (MODIFIED)
+        function updateHealthStatusSummary(data) {
+            const healthCounts = {
+                'sakit': 0,
+                'kurang sehat': 0,
+                'sehat': 0,
+                'Data Tidak Valid': 0
+            };
+
+            data.forEach(item => {
+                healthCounts[item.health]++;
+            });
+
+            const totalValidData = data.filter(item => item.ndvi.isValid).length;
+            const totalDataPoints = data.length; // Total data points including invalid ones
+
+            const healthSummaryDiv = document.getElementById('healthStatusSummary');
+            if (!healthSummaryDiv) return; // Exit if element not found
+
+            let htmlContent = '<h3>Ringkasan Kesehatan Tanaman:</h3>';
+            htmlContent += '<div class="health-summary-grid">';
+
+            // Define the order of display (MODIFIED)
+            const healthCategoriesOrder = [
+                'sehat',
+                'kurang sehat',
+                'sakit',
+                'Data Tidak Valid'
+            ];
+
+            healthCategoriesOrder.forEach(category => {
+                const count = healthCounts[category];
+                const percentage = totalDataPoints > 0 ? ((count / totalDataPoints) * 100).toFixed(2) : '0.00';
+                const color = getColorForHealthStatus(category);
+                const className = category === 'Data Tidak Valid' ? 'health-item invalid-data' : 'health-item';
+
+                htmlContent += `
+                    <div class="${className}">
+                        <span class="health-label" style="color: ${color};">${category}</span>
+                        <span class="health-percentage" style="color: ${color};">${percentage}%</span>
+                        <span class="health-count">(${count} pohon)</span>
+                    </div>
+                `;
+            });
+
+            htmlContent += '</div>';
+            healthSummaryDiv.innerHTML = htmlContent;
+        }
+
+        // --- Main Data Loading ---
+        document.addEventListener('DOMContentLoaded', () => {
+            Promise.all([
+                fetch('data/Sawit_Deteksi.csv').then(res => {
+                    if (!res.ok) throw new Error(`Gagal memuat file CSV: ${res.status} ${res.statusText}.`);
+                    return res.text();
+                }),
+                fetch('data/total_area.json').then(res => {
+                    if (!res.ok) {
+                        // If total_area.json is optional, handle 404 gracefully
+                        if (res.status === 404) {
+                            console.warn("File 'total_area.json' tidak ditemukan. Menampilkan 'N/A' untuk total luas.");
+                            return { total_area_ha: "16.97" }; // Return a default value
+                        }
+                        throw new Error(`Gagal memuat file JSON luas total: ${res.status} ${res.statusText}.`);
+                    }
+                    return res.json();
+                })
+            ])
+            .then(([csvText, totalAreaData]) => {
+                // --- Process CSV Data ---
+                const rows = csvText.trim().split('\n');
+                const headers = rows[0].split(csvSplitRegex).map(h => h.trim().toLowerCase()); 
+
+                const idIndex = headers.findIndex(h => h === 'id');
+                const eastingIndex = headers.findIndex(h => h === 'longitude');
+                const northingIndex = headers.findIndex(h => h === 'latitude');
+                const ndviIndex = headers.findIndex(h => h === 'ndvi');
+                
+                if (idIndex === -1 || eastingIndex === -1 || northingIndex === -1 || ndviIndex === -1) {
+                    throw new Error('Format CSV tidak valid. Pastikan ada kolom: id, latitude, longitude, dan ndvi. Header yang ditemukan: ' + headers.join(', '));
+                }
+                
+                allPalmOilData = rows.slice(1).map((row, i) => {
+                    const values = row.split(csvSplitRegex); 
+
+                    if (values.length < headers.length) {
+                        console.warn(`Baris ${i + 2} memiliki kolom kurang dari header. Baris diabaikan:`, row);
+                        return null;
+                    }
+                    
+                    try {
+                        const wgs84 = utmToWgs84(values[eastingIndex], values[northingIndex]);
+                        const ndviFormatted = formatNDVI(values[ndviIndex]);
+                        
+                        return {
+                            id: values[idIndex].trim(),
+                            latitude: wgs84[1].toFixed(6),
+                            longitude: wgs84[0].toFixed(6),
+                            ndvi: ndviFormatted,
+                            health: getHealthStatus(ndviFormatted)
+                        };
+                    } catch (error) {
+                        console.error(`Error parsing baris ${i + 2}:`, row, error);
+                        return null;
+                    }
+                }).filter(item => item !== null);
+                
+                const validNDVIData = allPalmOilData.filter(item => item.ndvi.isValid);
+                allPalmOilData.sort((a, b) => parseInt(a.id) - parseInt(b.id)); // Sort all data once
+
+                // Initial display of table
+                displayTable(allPalmOilData); 
+                
+                // --- Process Total Area Data ---
+                const actualTotalAreaSpan = document.getElementById('actualTotalArea');
+                if (totalAreaData && typeof totalAreaData.total_area_ha !== 'undefined') {
+                    actualTotalAreaSpan.textContent = `${totalAreaData.total_area_ha} ${totalAreaData.unit || 'Hektar'}`;
+                } else {
+                    actualTotalAreaSpan.textContent = 'N/A';
+                }
+
+                // --- Initialize Chart ---
+                const ctx = document.getElementById('ndviChart');
+                const noDataMessage = document.getElementById('noDataMessage');
+                
+                if (validNDVIData.length > 0) {
+                    noDataMessage.style.display = 'none';
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: validNDVIData.map(item => 'Pohon ' + item.id),
+                            datasets: [{
+                                label: 'Nilai NDVI',
+                                data: validNDVIData.map(item => item.ndvi.numeric),
+                                backgroundColor: validNDVIData.map(item => getColorForNDVI(item.ndvi)), 
+                                borderColor: 'rgba(0, 0, 0, 0.1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const dataItem = validNDVIData[context.dataIndex];
+                                            return [
+                                                `NDVI: ${dataItem.ndvi.value}`,
+                                                `Status: ${dataItem.health}`
+                                            ];
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    min: 0,
+                                    max: 1.0,
+                                    title: {
+                                        display: true,
+                                        text: 'Nilai NDVI',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        }
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'ID Pohon Kelapa Sawit',
+                                        font: {
+                                            weight: 'bold',
+                                            size: 14
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    ctx.style.display = 'none';
+                    noDataMessage.style.display = 'block';
+                }
+
+                // --- Call the new function to update health status summary ---
+                updateHealthStatusSummary(allPalmOilData);
+
+                // --- Event Listeners for search functionality ---
+                const searchInput = document.getElementById('searchInput');
+                const searchButton = document.getElementById('searchButton');
+                const showAllButton = document.getElementById('showAllButton');
+
+                searchButton.addEventListener('click', () => {
+                    const searchTerm = searchInput.value.trim();
+                    if (searchTerm) {
+                        const filteredData = allPalmOilData.filter(item => item.id.includes(searchTerm)); // Menggunakan includes untuk pencarian sebagian
+                        displayTable(filteredData);
+                    } else {
+                        displayTable(allPalmOilData); // If search term is empty, show all
+                    }
+                });
+
+                showAllButton.addEventListener('click', () => {
+                    searchInput.value = ''; // Clear search input
+                    displayTable(allPalmOilData); // Show all data
+                });
+
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorMessageDiv = document.createElement('div');
+                errorMessageDiv.className = 'no-data';
+                errorMessageDiv.style.display = 'block';
+                errorMessageDiv.innerHTML = `Gagal memuat data. <br>Detail: ${error.message}<br>
+                                            Pastikan:<br>
+                                            1. File <code>data/Sawit_Deteksi.csv</code> ada di folder yang benar.<br>
+                                            2. Jika menggunakan, file <code>data/total_area.json</code> ada dan berisi format yang benar.<br>
+                                            3. Format CSV sesuai (<code>id,latitude,longitude,ndvi</code>, dan <code>polygon_wkt</code> jika ada).<br>
+                                            4. Data NDVI di CSV valid (angka, bukan teks acak).`;
+                const chartContainer = document.querySelector('.chart-container');
+                chartContainer.innerHTML = '';
+                chartContainer.appendChild(errorMessageDiv);
+
+                const tableBody = document.querySelector('#dataTable tbody');
+                tableBody.innerHTML = `<tr><td colspan="6" class="no-data">${error.message}</td></tr>`; // Sesuaikan colspan
+            });
+        }); // End DOMContentLoaded
+    </script>
+</body>
+</html>

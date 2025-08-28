@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0; url=login.html">
+    <title>WebGIS Kebun Sawit</title>
+    
+    <script>
+        window.location.href = "login.html";
+    </script>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f4f7f6; /* Sesuaikan dengan tema umum */
+            color: #333;
+        }
+        .redirect-message {
+            margin: 20px 0;
+            color: #555;
+        }
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Memuat WebGIS Kebun Sawit</h1>
+    <div class="redirect-message">
+        Anda akan diarahkan ke halaman login...
+    </div>
+    <div class="spinner"></div>
+    
+    <p>
+        Jika tidak otomatis redirect, 
+        <a href="login.html">klik di sini</a>.
+    </p>
+</body>
+</html>

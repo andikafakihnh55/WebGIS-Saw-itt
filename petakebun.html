@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Kebun Sawit</title>
+  
+  <style>
+    /* Semua CSS digabungkan di sini untuk konsistensi di semua halaman */
+    /* Basic styling for the body */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f7f6; /* Light background for better contrast */
+      display: flex; /* Use flexbox for layout */
+      min-height: 100vh; /* Ensure body takes full viewport height */
+    }
+
+    /* Sidebar styling */
+    #sidebar {
+      position: sticky; /* Make sidebar sticky */
+      top: 0; /* Stick to the top */
+      width: 220px; /* Slightly wider sidebar */
+      height: 100vh; /* Full viewport height */
+      background: #2c3e50; /* Dark blue-grey */
+      color: white;
+      padding: 20px;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2); /* Add subtle shadow */
+      flex-shrink: 0; /* Prevent sidebar from shrinking */
+    }
+
+    #sidebar h2 {
+      color: #f1c40f; /* Yellow accent */
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.6em;
+    }
+
+    #sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    #sidebar ul li {
+      margin: 18px 0; /* Increased margin for better spacing */
+    }
+
+    #sidebar ul li a {
+      color: white;
+      text-decoration: none;
+      font-size: 1.1em;
+      padding: 8px 10px;
+      display: block;
+      border-radius: 5px; /* Rounded corners for links */
+      transition: background-color 0.3s ease; /* Smooth transition on hover */
+    }
+
+    #sidebar ul li a:hover,
+    #sidebar ul li a.active {
+      background-color: #34495e; /* Slightly lighter background on hover/active */
+    }
+
+    /* Main content area (General style for all pages) */
+    #content {
+      flex-grow: 1; /* Allow content to take remaining space */
+      padding: 30px; /* Padding di sekitar konten */
+      background-color: #ffffff; /* White background for content */
+      border-radius: 8px; /* Rounded corners for content area */
+      margin: 20px; /* Margin di sekitar blok konten */
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Soft shadow for content */
+      
+      /* Untuk Petakebun.html: Mengaktifkan flexbox agar #map bisa mengisi ruang */
+      display: flex; 
+      flex-direction: column; /* Konten di dalam #content disusun vertikal */
+    }
+
+    #content h1 {
+      color: #2c3e50;
+      margin-bottom: 25px;
+      text-align: center;
+      font-size: 2em;
+    }
+
+    #content h2 {
+      color: #34495e;
+      margin-top: 40px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #f1c40f; /* Underline with accent color */
+      padding-bottom: 10px;
+      font-size: 1.5em;
+    }
+
+    /* Specific styles for Informasikebun.html (Table, Chart, Search, Total Area) */
+    .table-container {
+      margin-top: 30px;
+      overflow-x: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      min-width: 600px;
+    }
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #2c3e50;
+      color: white;
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 0.9em;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f8f8;
+    }
+
+    tr:hover {
+      background-color: #eef;
+    }
+
+    #ndviChart {
+      margin-bottom: 30px;
+      max-width: 100%;
+      height: 400px;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 400px;
+      background-color: #fdfdfd;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .no-data {
+      color: #d9534f;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.2em;
+    }
+
+    .search-container {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .search-container input[type="text"] {
+        padding: 10px 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        flex-grow: 1;
+        min-width: 150px;
+    }
+
+    .search-container button {
+        padding: 10px 15px;
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .search-container button:hover {
+        background-color: #34495e;
+    }
+
+    #totalAreaDisplay {
+        background-color: #e9f5e9;
+        border: 1px solid #8bc34a;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 25px;
+        margin-bottom: 25px;
+        text-align: center;
+        font-size: 1.3em;
+        font-weight: bold;
+        color: #333;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    #totalAreaDisplay span {
+        color: #006837;
+        font-size: 1.2em;
+    }
+
+    /* Specific styles for Petakebun.html (map and legend) */
+    #map {
+      width: 100%; /* Map takes full width of its #content parent */
+      height: 100%; /* Map takes full height of its #content parent */
+      min-height: 400px; /* Minimum height for map on larger screens */
+    }
+    .loading-control {
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .legend {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      line-height: 1.5;
+      font-size: 12px;
+    }
+    .legend h4 {
+      margin: 0 0 8px 0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      margin-right: 8px;
+      border: 1px solid #ccc;
+    }
+    .custom-popup {
+      min-width: 220px;
+      padding: 10px;
+    }
+    .popup-header {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #2c3e50;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+    .popup-row {
+      margin: 5px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .popup-label {
+      font-weight: bold;
+      color: #555;
+    }
+    .popup-value {
+      color: #333;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      #sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+      #sidebar h2 {
+        font-size: 1.4em;
+        margin-bottom: 20px;
+      }
+      #sidebar ul {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+      }
+      #sidebar ul li {
+        margin: 5px 10px;
+      }
+      #sidebar ul li a {
+        font-size: 1em;
+        padding: 6px 10px;
+      }
+      #content {
+        margin-left: 0;
+        margin-top: 10px;
+        padding: 15px;
+      }
+      #content h1 {
+        font-size: 1.8em;
+      }
+      #content h2 {
+        font-size: 1.3em;
+      }
+      th, td {
+        padding: 10px;
+      }
+      .chart-container {
+        height: 300px;
+      }
+      #map {
+        margin-left: 0;
+        height: 70vh;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.8.0/proj4.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+</head>
+<body>
+  <div id="sidebar">
+    <h2>Saw-it WebGIS</h2>
+    <ul>
+      <li><a href="beranda.html">Beranda</a></li>
+      <li><a href="petakebun.html">Peta Kebun</a></li>
+      <li><a href="informasiKebun.html">Informasi Kebun</a></li>
+    </ul>
+  </div>
+
+  <div id="content">
+    <h1>Peta Kebun Sawit</h1>
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/georaster"></script>
+  <script src="https://unpkg.com/georaster-layer-for-leaflet"></script>
+
+  <script>
+    // Script untuk mengatur kelas 'active' pada sidebar
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentPagePath = window.location.pathname.split('/').pop();
+      const sidebarLinks = document.querySelectorAll('#sidebar ul li a');
+
+      sidebarLinks.forEach(link => {
+        const linkHref = link.getAttribute('href');
+        if (linkHref === currentPagePath) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // Konfigurasi Proyeksi UTM 47N
+    proj4.defs("EPSG:32647", "+proj=utm +zone=47 +ellps=WGS84 +datum=WGS84 +units=m +no_defs");
+
+    // Fungsi untuk menghitung centroid polygon
+    function getPolygonCenter(points) {
+      let x = 0, y = 0;
+      points.forEach(point => {
+        x += point[0];
+        y += point[1];
+      });
+      return [x/points.length, y/points.length];
+    }
+
+    // Fungsi untuk menampilkan alert error
+    function showError(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.style.position = 'fixed';
+      alertDiv.style.top = '20px';
+      alertDiv.style.right = '20px';
+      alertDiv.style.padding = '15px';
+      alertDiv.style.backgroundColor = '#f8d7da';
+      alertDiv.style.color = '#721c24';
+      alertDiv.style.border = '1px solid #f5c6cb';
+      alertDiv.style.borderRadius = '4px';
+      alertDiv.style.zIndex = '1000';
+      alertDiv.style.maxWidth = '300px';
+      alertDiv.innerHTML = `<strong>Error:</strong> ${message}`;
+      
+      document.body.appendChild(alertDiv);
+      
+      setTimeout(() => {
+        alertDiv.remove();
+      }, 5000);
+    }
+
+    // Inisialisasi Peta
+    async function initMap() {
+      // Deklarasi variabel di level atas fungsi
+      let georasterRGB = null;
+      let rgbLayer = null;
+      let ndviLayer = null;
+      
+      const map = L.map('map', {
+        center: [3.4073, 99.0171],
+        zoom: 17
+      });
+
+      // Tambahkan kontrol loading
+      const loadingControl = L.control({position: 'topright'});
+      loadingControl.onAdd = () => {
+        const div = L.DomUtil.create('div', 'loading-control');
+        div.innerHTML = '<div class="spinner"></div><p>Memuat peta...</p>';
+        return div;
+      };
+      loadingControl.addTo(map);
+
+      // 1. Basemap Satellite
+      const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles © Esri'
+      }).addTo(map);
+      
+      // 2. Citra RGB
+      try {
+        // PENTING: Gunakan nama file yang Anda ekspor dari QGIS
+        const response = await fetch('data/Citra_RGB_final.tif'); // <-- Ganti nama file ini jika Anda mengaturnya
+        if (!response.ok) throw new Error('File Citra_RGB_final.tif tidak ditemukan');
+        
+        const arrayBuffer = await response.arrayBuffer();
+        georasterRGB = await parseGeoraster(arrayBuffer);
+        
+        // Log metadata penting GeoTIFF RGB (untuk debugging)
+        console.log('Metadata Citra RGB (georasterRGB):', {
+          width: georasterRGB.width,
+          height: georasterRGB.height,
+          numberOfRasters: georasterRGB.numberOfRasters,
+          pixelHeight: georasterRGB.pixelHeight,
+          pixelWidth: georasterRGB.pixelWidth,
+          mins: georasterRGB.mins, // Nilai piksel minimum per band
+          maxs: georasterRGB.maxs, // Nilai piksel maksimum per band
+          noDataValue: georasterRGB.noDataValue, // Nilai NoData dari metadata
+          dataType: georasterRGB.dataType // Tipe data piksel (misal: "Uint8", "Float32")
+        });
+
+        if (georasterRGB.numberOfRasters === 1) {
+          console.warn('Citra hanya memiliki 1 band, akan ditampilkan sebagai grayscale');
+          
+          rgbLayer = new GeoRasterLayer({
+            georaster: georasterRGB,
+            opacity: 0.8,
+            resolution: 256,
+            pixelValuesToColorFn: values => {
+              const val = values[0];
+              // DEBUG: Log pixel values in grayscale context
+              // console.log('DEBUG: Grayscale Pixel value (raw):', val, 'NoDataValue:', georasterRGB.noDataValue); 
+
+              if (val === null || isNaN(val)) return null; // Transparan jika null/NaN
+              if (georasterRGB.noDataValue !== undefined && val === georasterRGB.noDataValue) return null; // Transparan jika NoData
+              if (val === 0) return null; // Juga transparan jika hitam murni (bisa jadi NoData juga)
+              
+              const intensity = val > 1 ? val : val * 255; // Normalisasi dasar
+              const clamped = Math.min(255, Math.max(0, intensity));
+              return `rgb(${clamped},${clamped},${clamped})`;
+            }
+          });
+          
+          showError('Citra hanya memiliki 1 band. Ditampilkan sebagai grayscale. Pastikan file Citra_RGB.tif memiliki 3 band untuk tampilan warna sebenarnya.');
+        } 
+        else if (georasterRGB.numberOfRasters >= 3) {
+          rgbLayer = new GeoRasterLayer({
+            georaster: georasterRGB,
+            opacity: 0.9,
+            resolution: 256,
+            pixelValuesToColorFn: values => {
+              const noDataValue = georasterRGB.noDataValue; 
+              let r = values[0];
+              let g = values[1];
+              let b = values[2];
+
+              // DEBUG: Log nilai piksel mentah RGB
+              // console.log('DEBUG: RGB Pixel values (raw):', [r, g, b], 'NoDataValue:', noDataValue);
+
+              // Jika semua band cocok dengan nilai NoData, jadikan transparan
+              // Dengan QGIS export ke Byte dan NoData=0, ini akan membuat 0,0,0 transparan
+              if (noDataValue !== undefined && r === noDataValue && g === noDataValue && b === noDataValue) {
+                  return null; 
+              }
+              // BARIS INI TELAH DIHAPUS/DIKOMENTARI DARI KODE SEBELUMNYA KARENA 0 SUDAH DISET SEBAGAI NoData DI QGIS
+              // if (r === 0 && g === 0 && b === 0) { return null; } 
+
+              // --- Penyesuaian Kontras/Kecerahan (Manual Contrast Stretch) ---
+              // Anda mungkin perlu menyesuaikan nilai minDisplayValue dan maxDisplayValue ini.
+              // Jika gambar Anda gelap, coba kurangi maxDisplayValue atau tingkatkan minDisplayValue.
+              // Nilai ini akan memetakan rentang piksel [minDisplayValue, maxDisplayValue] ke [0, 255]
+              const minDisplayValue = 0;   // Piksel dengan nilai ini akan menjadi 0 (hitam)
+              const maxDisplayValue = 220; // Piksel dengan nilai ini akan menjadi 255 (putih/paling terang)
+
+              // Terapkan scaling manual untuk kecerahan
+              r = (r - minDisplayValue) / (maxDisplayValue - minDisplayValue) * 255;
+              g = (g - minDisplayValue) / (maxDisplayValue - minDisplayValue) * 255;
+              b = (b - minDisplayValue) / (maxDisplayValue - minDisplayValue) * 255;
+              // --- Akhir Penyesuaian Kontras ---
+
+
+              // Filter nilai invalid
+              if ([r, g, b].some(isNaN)) {
+                  return null;
+              }
+              
+              // Pastikan nilai berada dalam rentang 0-255 sebelum mengembalikan warna
+              r = Math.min(255, Math.max(0, r));
+              g = Math.min(255, Math.max(0, g));
+              b = Math.min(255, Math.max(0, b));
+
+              return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+            }
+          });
+        }
+        else {
+          throw new Error(`Format citra tidak didukung: ${georasterRGB.numberOfRasters} band`);
+        }
+        
+        map.addLayer(rgbLayer);
+        console.log('Citra RGB berhasil dimuat');
+      } catch (error) {
+        console.error('Gagal memuat citra RGB:', error);
+        showError(`Gagal memuat citra RGB: ${error.message}`);
+      }
+
+      // 3. Layer NDVI
+      try {
+        const response = await fetch('data/Peta_NDVI.tif');
+        if (!response.ok) throw new Error('File Peta_NDVI.tif tidak ditemukan');
+        
+        const arrayBuffer = await response.arrayBuffer();
+        const georaster = await parseGeoraster(arrayBuffer);
+        
+        ndviLayer = new GeoRasterLayer({
+          georaster: georaster,
+          opacity: 0.7,
+          resolution: 256,
+          pixelValuesToColorFn: values => {
+            const ndvi = values[0];
+            if (ndvi === null || isNaN(ndvi)) return null;
+            if (ndvi < 0.1) return null; // Membuat nilai NDVI yang sangat rendah transparan
+            if (ndvi < 0.3) return '#d73027'; // Merah (Stres Berat)
+            if (ndvi < 0.6) return '#fee08b'; // Kuning (Stres Ringan)
+            return '#1a9850'; // Hijau (Sehat)
+          }
+        });
+        
+        map.addLayer(ndviLayer);
+      } catch (error) {
+        console.warn('Gagal memuat NDVI:', error);
+        showError(`NDVI tidak dapat dimuat: ${error.message}`);
+      }
+
+      // 4. Layer Polygon (Hexagon)
+      const polygonLayer = L.layerGroup();
+      let hasValidPolygons = false;
+      
+      try {
+        const response = await fetch('data/Sawit_Deteksi.csv');
+        if (!response.ok) throw new Error('File Sawit_Deteksi.csv tidak ditemukan');
+        
+        const csvData = await response.text();
+        // Menggunakan PapaParse untuk parsing CSV dengan header dan WKT yang benar
+        const parsed = Papa.parse(csvData, { header: true, dynamicTyping: true }); // dynamicTyping helps with numbers
+        
+        // Loop through parsed data, filter out rows with parsing errors
+        parsed.data.filter(row => row.polygon_wkt && row.id && row.ndvi).forEach(row => {
+          try {
+            // Regex untuk mengekstrak angka dari string WKT
+            const coords = row.polygon_wkt.match(/[\d\.]+/g).map(Number);
+            const polygonPoints = [];
+            
+            for (let i = 0; i < coords.length; i += 2) {
+              const easting = coords[i];
+              const northing = coords[i+1];
+              // Pastikan konversi ke WGS84 dilakukan dengan benar
+              const [lng, lat] = proj4("EPSG:32647", "WGS84", [easting, northing]);
+              polygonPoints.push([lat, lng]); // Leaflet expects [latitude, longitude]
+            }
+            
+            if (polygonPoints.length >= 3) {
+              const polygon = L.polygon(polygonPoints, {
+                color: '#ff7800',
+                weight: 2,
+                fillColor: '#ffaa00',
+                fillOpacity: 0.5
+              });
+              
+              const center = getPolygonCenter(polygonPoints);
+              
+              polygon.bindPopup(`
+                <div class="custom-popup">
+                  <div class="popup-header">Kebun ID: ${row.id}</div>
+                  <div class="popup-row">
+                    <span class="popup-label">NDVI:</span>
+                    <span class="popup-value">${parseFloat(row.ndvi).toFixed(4)}</span>
+                  </div>
+                  <div class="popup-row">
+                    <span class="popup-label">Latitude:</span>
+                    <span class="popup-value">${center[0].toFixed(6)}</span>
+                  </div>
+                  <div class="popup-row">
+                    <span class="popup-label">Longitude:</span>
+                    <span class="popup-value">${center[1].toFixed(6)}</span>
+                  </div>
+                </div>
+              `);
+              
+              polygon.addTo(polygonLayer);
+              hasValidPolygons = true;
+            }
+          } catch (e) {
+            console.warn(`Error memproses polygon ${row.id}:`, e);
+          }
+        });
+        
+        if (hasValidPolygons) {
+          map.addLayer(polygonLayer); // Add the layer group to the map
+          map.fitBounds(polygonLayer.getBounds(), { padding: [50, 50] });
+        } else {
+          console.warn('Tidak ada polygon yang valid ditemukan dalam CSV');
+          showError('Tidak ada data kebun yang valid ditemukan');
+        }
+      } catch (error) {
+        console.error('Error memproses CSV:', error);
+        showError(`Gagal memuat data kebun: ${error.message}`);
+      }
+
+      // Tambahkan layer control
+      const baseLayers = { 
+        "Satellite": satellite 
+      };
+      
+      const overlays = {};
+      if (rgbLayer) overlays["Citra RGB"] = rgbLayer;
+      if (ndviLayer) overlays["Peta NDVI"] = ndviLayer;
+      overlays["ID Pohon"] = polygonLayer; // Add polygon layer to overlays
+      
+      L.control.layers(baseLayers, overlays, {
+        collapsed: false,
+        position: 'topright'
+      }).addTo(map);
+
+      // Legenda
+      const legend = L.control({ position: 'bottomright' });
+      legend.onAdd = () => {
+        const div = L.DomUtil.create('div', 'legend');
+        
+        let legendHTML = '<h4>Keterangan</h4>';
+        
+        if (rgbLayer) {
+          if (georasterRGB?.numberOfRasters === 1) {
+            legendHTML += '<div class="legend-item"><div class="legend-color" style="background:linear-gradient(to right, #000, #fff)"></div>Citra Grayscale</div>';
+          } else {
+            legendHTML += '<div class="legend-item"><div class="legend-color" style="background:linear-gradient(to right, red, green, blue)"></div>Citra RGB</div>';
+          }
+        }
+        
+        if (ndviLayer) {
+          legendHTML += `
+            <div class="legend-item"><div class="legend-color" style="background:#d73027"></div>NDVI < 0.35</div>
+            <div class="legend-item"><div class="legend-color" style="background:#fee08b"></div>NDVI 0.51-0.79</div>
+            <div class="legend-item"><div class="legend-color" style="background:#1a9850"></div>NDVI > 0.791-0.96</div>
+          `;
+        }
+        
+        legendHTML += '<div class="legend-item"><div class="legend-color" style="border:2px solid #ff7800; background:rgba(255,170,0,0.5)"></div>ID Pohon</div>';
+        
+        div.innerHTML = legendHTML;
+        return div;
+      };
+      legend.addTo(map);
+
+      // Hapus loading control setelah semua layer dimuat
+      loadingControl.remove();
+    }
+
+    document.addEventListener('DOMContentLoaded', initMap);
+  </script>
+</body>
+</html>

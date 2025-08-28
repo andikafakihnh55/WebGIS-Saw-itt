@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sawit WebGIS</title>
+    <style>
+        /* CSS dasar untuk body, diambil dari style umum Anda */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center; /* Pusatkan konten secara horizontal */
+            align-items: center;     /* Pusatkan konten secara vertikal */
+            min-height: 100vh;       /* Pastikan body mengisi seluruh tinggi viewport */
+        }
+
+        /* Gaya untuk container login */
+        .login-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px; /* Batasi lebar form login */
+            text-align: center;
+            box-sizing: border-box; /* Pastikan padding termasuk dalam lebar */
+        }
+
+        .login-container h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .input-group input[type="email"],
+        .input-group input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box; /* Pastikan padding termasuk dalam lebar */
+            font-size: 1em;
+        }
+
+        .button-group {
+            margin-top: 30px;
+        }
+
+        .button-group button {
+            width: 100%;
+            padding: 12px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-bottom: 10px; /* Jarak antar tombol */
+        }
+
+        .button-group button:hover {
+            background-color: #34495e;
+        }
+
+        .button-group .register-link {
+            background-color: #f1c40f; /* Warna kuning untuk register */
+            color: #2c3e50; /* Teks gelap */
+        }
+
+        .button-group .register-link:hover {
+            background-color: #e6b800; /* Sedikit lebih gelap saat hover */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .login-container {
+                margin: 20px;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Login Saw-it WebGIS</h1>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Masukkan email Anda" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Kata Sandi:</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan kata sandi Anda" required>
+            </div>
+            <div class="button-group">
+                <button type="submit" id="loginButton">Login</button>
+                <button type="button" id="registerButton" class="register-link">Register</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            const loginButton = document.getElementById('loginButton');
+            const registerButton = document.getElementById('registerButton');
+
+            loginButton.addEventListener('click', (event) => {
+                event.preventDefault(); // Mencegah form submit default
+                // Untuk saat ini, langsung redirect ke beranda.html
+                window.location.href = 'beranda.html';
+            });
+
+            registerButton.addEventListener('click', () => {
+                // Untuk saat ini, register akan kembali ke halaman login
+                alert('Fungsionalitas register belum diimplementasikan. Kembali ke halaman login.');
+                window.location.href = 'login.html'; // Kembali ke halaman login
+            });
+        });
+    </script>
+</body>
+</html>

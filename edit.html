@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit/Tambah Data Pohon</title>
+    <style>
+        /* Gabungkan atau link ke CSS utama Anda jika ada konsistensi desain */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            min-height: 100vh;
+        }
+        #sidebar {
+            position: sticky;
+            top: 0;
+            width: 220px;
+            height: 100vh;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+        #sidebar h2 {
+            color: #f1c40f;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.6em;
+        }
+        #sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        #sidebar ul li {
+            margin: 18px 0;
+        }
+        #sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1em;
+            padding: 8px 10px;
+            display: block;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        #sidebar ul li a:hover,
+        #sidebar ul li a.active {
+            background-color: #34495e;
+        }
+
+        #content {
+            flex-grow: 1;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            margin: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #content h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 2em;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            background-color: #fdfdfd;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: calc(100% - 22px); /* adjust for padding and border */
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .form-actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        .form-actions button.submit-button {
+            background-color: #28a745;
+            color: white;
+            margin-right: 10px;
+        }
+        .form-actions button.submit-button:hover {
+            background-color: #218838;
+        }
+        .form-actions button.cancel-button {
+            background-color: #6c757d;
+            color: white;
+        }
+        .form-actions button.cancel-button:hover {
+            background-color: #5a6268;
+        }
+        .error-message {
+            color: #dc3545;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            #sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+            }
+            #content {
+                margin: 10px;
+                padding: 15px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/proj4@2.7.5/dist/proj4.js"></script>
+</head>
+<body>
+    <div id="sidebar">
+        <h2>Saw-it WebGIS</h2>
+        <ul>
+            <li><a href="beranda.html">Beranda</a></li>
+            <li><a href="Petakebun.html">Peta Kebun</a></li>
+            <li><a href="Informasikebun.html" class="active">Informasi Kebun</a></li>
+        </ul>
+    </div>
+    <div id="content">
+        <h1 id="formTitle">Edit Data Pohon Sawit</h1>
+
+        <div class="form-container">
+            <form id="palmOilForm">
+                <div class="form-group">
+                    <label for="id">ID Pohon:</label>
+                    <input type="text" id="id" name="id" required>
+                    <small>Masukkan ID unik (angka).</small>
+                </div>
+                <div class="form-group">
+                    <label for="latitude">Latitude (WGS84):</label>
+                    <input type="text" id="latitude" name="latitude" required step="any">
+                </div>
+                <div class="form-group">
+                    <label for="longitude">Longitude (WGS84):</label>
+                    <input type="text" id="longitude" name="longitude" required step="any">
+                </div>
+                <div class="form-group">
+                    <label for="ndvi">NDVI:</label>
+                    <input type="text" id="ndvi" name="ndvi" required step="any">
+                </div>
+                <div class="form-group">
+                    <label for="polygon_wkt">Polygon WKT (opsional, dari QGIS):</label>
+                    <textarea id="polygon_wkt" name="polygon_wkt" rows="5" placeholder="Contoh: POLYGON ((99.0171 3.4073, ...))"></textarea>
+                    <small>Biarkan kosong jika tidak ada WKT spesifik, atau masukkan dari QGIS.</small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-button">Simpan</button>
+                    <button type="button" class="cancel-button" onclick="window.history.back()">Batal</button>
+                </div>
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // URL API Backend Anda
+        // Pastikan URL ini benar-benar sesuai dengan lokasi file PHP API Anda
+        const API_URL = 'http://localhost/webgis_api/pohon_sawit.php'; 
+
+        const formTitle = document.getElementById('formTitle');
+        const palmOilForm = document.getElementById('palmOilForm');
+        const idInput = document.getElementById('id');
+        const latitudeInput = document.getElementById('latitude');
+        const longitudeInput = document.getElementById('longitude');
+        const ndviInput = document.getElementById('ndvi');
+        const polygonWktInput = document.getElementById('polygon_wkt');
+        const errorMessageDiv = document.getElementById('errorMessage');
+
+        let isEditMode = false;
+        let originalId = null; // Menyimpan ID asli saat mode edit
+
+        // Script untuk mengatur kelas 'active' pada sidebar
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPagePath = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('#sidebar ul li a');
+
+            sidebarLinks.forEach(link => {
+                const linkHref = link.getAttribute('href');
+                if (linkHref === currentPagePath) {
+                    link.classList.add('active');
+                } else if (currentPagePath === '' && linkHref === 'beranda.html') {
+                    link.classList.add('active');
+                }
+            });
+
+            // Ambil ID dari URL
+            const urlParams = new URLSearchParams(window.location.search);
+            originalId = urlParams.get('id');
+
+            if (originalId) {
+                isEditMode = true;
+                formTitle.textContent = `Edit Data Pohon ID: ${originalId}`;
+                idInput.readOnly = true; // Nonaktifkan edit ID saat mode edit
+                idInput.value = originalId; // Isi ID yang akan diedit
+                fetchPalmOilData(originalId); // Ambil data untuk ID ini
+            } else {
+                formTitle.textContent = 'Tambah Data Pohon Baru';
+                idInput.readOnly = false; // Izinkan input ID saat mode tambah
+            }
+        });
+
+        async function fetchPalmOilData(id) {
+            try {
+                // Menggunakan template literal untuk URL
+                const response = await fetch(`${API_URL}?id=${id}`); 
+                
+                if (!response.ok) {
+                    // Coba baca respons sebagai JSON jika ada error message dari server
+                    const errorData = await response.json().catch(() => ({ error: `Status ${response.status} ${response.statusText}` }));
+                    throw new Error(errorData.error || `Gagal memuat data pohon: ${response.status} ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                // Asumsi data pohon ada di properti 'data' dari respons JSON
+                // atau langsung sebagai objek jika API Anda mengembalikan data tunggal
+                const data = result.data || result; 
+
+                if (!data || Object.keys(data).length === 0) {
+                    throw new Error(`Data pohon dengan ID ${id} tidak ditemukan.`);
+                }
+
+                // Isi formulir dengan data yang diambil
+                // Pastikan nama properti (e.g., data.latitude) sesuai dengan nama kolom di API Anda
+                latitudeInput.value = data.latitude;
+                longitudeInput.value = data.longitude;
+                ndviInput.value = data.ndvi;
+                polygonWktInput.value = data.polygon_wkt || ''; // Jika polygon_wkt kosong, gunakan string kosong
+            } catch (error) {
+                displayError(`Error saat memuat data: ${error.message}`);
+                console.error('Error fetching data for edit:', error);
+            }
+        }
+
+        palmOilForm.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Mencegah form submit default
+
+            // Ambil nilai dari input form
+            const id = idInput.value.trim();
+            const latitude = parseFloat(latitudeInput.value);
+            const longitude = parseFloat(longitudeInput.value);
+            const ndvi = parseFloat(ndviInput.value);
+            const polygon_wkt = polygonWktInput.value.trim();
+
+            // Validasi sederhana
+            if (!id || isNaN(latitude) || isNaN(longitude) || isNaN(ndvi)) {
+                displayError('Mohon lengkapi semua bidang yang wajib diisi dengan format yang benar.');
+                return;
+            }
+
+            // Data yang akan dikirim ke backend
+            const dataToSubmit = { id, latitude, longitude, ndvi, polygon_wkt };
+            let response;
+
+            try {
+                if (isEditMode) {
+                    // Mode EDIT (menggunakan metode PUT dan ID dari URL)
+                    // Menggunakan template literal untuk URL
+                    response = await fetch(`${API_URL}?id=${originalId}`, { 
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(dataToSubmit)
+                    });
+                } else {
+                    // Mode TAMBAH BARU (menggunakan metode POST)
+                    response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(dataToSubmit)
+                    });
+                }
+
+                if (!response.ok) {
+                    // Coba baca respons sebagai JSON jika ada error message dari server
+                    const errorData = await response.json().catch(() => ({ error: `Status ${response.status} ${response.statusText}` }));
+                    throw new Error(errorData.error || `Operasi gagal: ${response.status} ${response.statusText}`);
+                }
+
+                // Jika berhasil, respons mungkin memiliki pesan sukses
+                const successResult = await response.json();
+                alert(successResult.message || `Data pohon ID ${id} berhasil ${isEditMode ? 'diperbarui' : 'ditambahkan'}!`);
+                
+                // Redirect kembali ke halaman informasi
+                window.location.href = 'informasikebun.html'; 
+            } catch (error) {
+                displayError(`Error saat menyimpan data: ${error.message}`);
+                console.error('Submit error:', error);
+            }
+        });
+
+        function displayError(message) {
+            errorMessageDiv.textContent = message;
+            errorMessageDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
